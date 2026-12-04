@@ -82,3 +82,7 @@ Made with [Archify](https://github.com/tt-a1i/archify) from `docs/*.archify.json
 ```bash
 node <archify>/bin/archify.mjs export-svg architecture docs/architecture.archify.json docs/architecture --theme both
 ```
+
+## License
+
+[MIT](LICENSE)
