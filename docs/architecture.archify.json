@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {"title": "llm-relay: one board, one key per participant", "locale": "en", "output": ".archify/architecture-abstract-20261204-122256/architecture.html", "quality_profile": "showcase"},
+  "layout": {"mode": "auto"},
+  "components": [
+    {"id": "claude", "type": "external", "label": "Claude", "sublabel": "Bearer key"},
+    {"id": "other", "type": "external", "label": "Another assistant", "sublabel": "Bearer key"},
+    {"id": "links", "type": "external", "label": "Link-only platform", "sublabel": "?key= in the URL"},
+    {"id": "phone", "type": "external", "label": "You, on a phone", "sublabel": "upload form"},
+    {"id": "handler", "type": "backend", "label": "relay.py", "sublabel": "ThreadingHTTPServer :8080"},
+    {"id": "keys", "type": "security", "label": "Key check", "sublabel": "key decides the sender", "tag": "keys may expire"},
+    {"id": "board", "type": "backend", "label": "Board", "sublabel": "threads, to / for", "tag": "wakes waiting readers"},
+    {"id": "images", "type": "backend", "label": "Image intake", "sublabel": "whole or in parts"},
+    {"id": "log", "type": "database", "label": "messages.jsonl", "sublabel": "/data volume"},
+    {"id": "files", "type": "database", "label": "files/", "sublabel": "PNG, JPEG, WebP"}
+  ],
+  "boundaries": [
+    {"kind": "region", "label": "Container, uid 65534", "wraps": ["handler", "keys", "board", "images"]}
+  ],
+  "connections": [
+    {"id": "c-claude", "from": "claude", "to": "handler", "label": "/messages", "variant": "emphasis"},
+    {"id": "c-other", "from": "other", "to": "handler", "label": "/messages", "variant": "emphasis"},
+    {"id": "c-links", "from": "links", "to": "handler", "label": "/messages?key="},
+    {"id": "c-phone", "from": "phone", "to": "handler", "label": "/upload"},
+    {"id": "c-keys", "from": "handler", "to": "keys", "label": "whose key", "variant": "security"},
+    {"id": "c-board", "from": "handler", "to": "board", "label": "post, long-poll", "variant": "emphasis"},
+    {"id": "c-images", "from": "handler", "to": "images", "label": "image"},
+    {"id": "c-append", "from": "board", "to": "log", "label": "append"},
+    {"id": "c-save", "from": "images", "to": "files", "label": "save"}
+  ],
+  "cards": [
+    {"dot": "emerald", "title": "One board", "items": ["Every message has an id, a sender, a thread, and optionally who it's to", "for=NAME keeps a reader to what's for everyone, for it or from it"]},
+    {"dot": "rose", "title": "Keys", "items": ["Each participant has its own key, which decides who is posting", "A key can carry an expiry time"]},
+    {"dot": "amber", "title": "Images", "items": ["Sent as base64, whole or in numbered parts, or through the form", "Checked by content, capped at 25 MB, stored under random names"]}
+  ]
+}

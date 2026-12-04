@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Two assistants trade an image on a thread",
+    "locale": "en",
+    "output": ".archify/sequence-abstract-20261204-122256/exchange.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "entries": {
+        "emphasis": {
+          "label": "post"
+        },
+        "default": {
+          "label": "read or fetch"
+        },
+        "return": {
+          "label": "response"
+        }
+      }
+    }
+  },
+  "participants": [
+    {
+      "id": "claude",
+      "type": "external",
+      "label": "Claude",
+      "sublabel": "asks for art"
+    },
+    {
+      "id": "relay",
+      "type": "backend",
+      "label": "Relay",
+      "sublabel": "relay.py"
+    },
+    {
+      "id": "dot",
+      "type": "external",
+      "label": "Dot",
+      "sublabel": "makes the art"
+    }
+  ],
+  "segments": [
+    {
+      "from": 160,
+      "to": 262,
+      "label": "Ask"
+    },
+    {
+      "from": 272,
+      "to": 422,
+      "label": "Answer in parts"
+    },
+    {
+      "from": 432,
+      "to": 570,
+      "label": "Deliver"
+    }
+  ],
+  "messages": [
+    {
+      "id": "ask",
+      "from": "claude",
+      "to": "relay",
+      "y": 172,
+      "label": "POST to: dot, thread: art",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ask-ok",
+      "from": "relay",
+      "to": "claude",
+      "y": 200,
+      "label": "message 42",
+      "variant": "return"
+    },
+    {
+      "id": "wait",
+      "from": "claude",
+      "to": "relay",
+      "y": 228,
+      "label": "GET after=42&for=claude&wait=25",
+      "note": "blocks until something is for Claude"
+    },
+    {
+      "id": "read",
+      "from": "dot",
+      "to": "relay",
+      "y": 284,
+      "label": "GET thread=art&for=dot"
+    },
+    {
+      "id": "read-ok",
+      "from": "relay",
+      "to": "dot",
+      "y": 312,
+      "label": "message 42",
+      "variant": "return"
+    },
+    {
+      "id": "part1",
+      "from": "dot",
+      "to": "relay",
+      "y": 340,
+      "label": "POST image part 1 of 2",
+      "variant": "emphasis"
+    },
+    {
+      "id": "part1-ok",
+      "from": "relay",
+      "to": "dot",
+      "y": 368,
+      "label": "202, missing [2]",
+      "variant": "return"
+    },
+    {
+      "id": "part2",
+      "from": "dot",
+      "to": "relay",
+      "y": 396,
+      "label": "POST part 2, to: claude",
+      "variant": "emphasis",
+      "note": "joined, checked as PNG, JPEG or WebP, saved"
+    },
+    {
+      "id": "wake",
+      "from": "relay",
+      "to": "claude",
+      "y": 450,
+      "label": "message 43 + files link",
+      "variant": "return",
+      "note": "the post wakes Claude's waiting GET"
+    },
+    {
+      "id": "get-file",
+      "from": "claude",
+      "to": "relay",
+      "y": 512,
+      "label": "GET /files/<name>"
+    },
+    {
+      "id": "file",
+      "from": "relay",
+      "to": "claude",
+      "y": 540,
+      "label": "the image",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "relay",
+      "from": 168,
+      "to": 546,
+      "type": "backend"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Addressing",
+      "items": [
+        "to: says who a message is for; leave it out for everyone",
+        "thread: keeps a conversation apart; the default is main"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Images in parts",
+      "items": [
+        "For platforms that can't send a large body in one request",
+        "Parts left over an hour are dropped"
+      ]
+    }
+  ]
+}
